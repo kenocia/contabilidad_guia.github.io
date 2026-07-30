@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía del Instructor - Odoo 18 Contabilidad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Professional Slate & Amber Emphasis -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fcfcfd; color: #334155; }
+        .chart-container { position: relative; width: 100%; max-width: 500px; margin: auto; height: 250px; }
+        .step-card { border-left: 4px solid #e2e8f0; transition: all 0.2s ease; }
+        .step-card:hover { border-left-color: #f59e0b; background-color: #fffbeb; }
+        .instruction-badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+        .badge-say { background-color: #dcfce7; color: #166534; }
+        .badge-do { background-color: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Application Structure Plan: 
+        La aplicación se organiza como un "Teleprompter" de capacitación. 
+        Presenta una vista dividida: a la izquierda el cronograma de avance y a la derecha los detalles pedagógicos (Qué decir vs Qué hacer). 
+        Se incluye un selector de bloque para que el instructor no se pierda en el tiempo y un resumen de "Tips Pro" para Odoo 18.
+    -->
+
+    <!-- Visualization & Content Choices: 
+        1. Report Info -> Progreso de Sesión -> Gauge Chart (Chart.js) -> Mostrar cuánto falta para el break -> Justificación: El manejo del tiempo es crítico para el instructor.
+        2. Report Info -> Guion Instruccional -> Acordeones Interactivos (HTML/JS) -> Separar acciones de diálogos -> Justificación: Evita la sobrecarga cognitiva del instructor durante la demo en vivo.
+        3. Confirmación: NO SVG / NO MERMAID.
+    -->
+
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center text-white font-bold">O</div>
+                <span class="font-bold text-slate-800">Guía Instructor v18</span>
+            </div>
+            <div class="flex space-x-4">
+                <select id="sessionSelector" onchange="updateView()" class="bg-slate-100 border-none text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-amber-500 outline-none">
+                    <option value="jueves">Jueves: Configuración</option>
+                    <option value="viernes">Viernes: Operación</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar: Stats and Tips -->
+        <aside class="lg:col-span-4 space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center">
+                <h3 class="text-sm font-semibold text-slate-500 mb-4">AVANCE DE LA SESIÓN</h3>
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+                <p id="timerText" class="text-2xl font-bold text-slate-800 mt-2">150 min</p>
+                <p class="text-xs text-slate-400">Tiempo total programado</p>
+            </div>
+
+            <div class="bg-slate-900 p-6 rounded-2xl shadow-lg text-white">
+                <h3 class="text-amber-400 font-bold mb-4 flex items-center">
+                    <span class="mr-2">💡</span> Tips de Odoo 18 para el Instructor
+                </h3>
+                <ul class="space-y-4 text-sm text-slate-300">
+                    <li class="flex items-start">
+                        <span class="text-amber-500 mr-2">●</span>
+                        <span><strong>Atajos de teclado:</strong> Usa 'ALT + H' para ir al inicio rápido, impresiona con la fluidez.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-amber-500 mr-2">●</span>
+                        <span><strong>Búsqueda avanzada:</strong> En la v18 la barra de búsqueda es más potente. Filtra por "Impuestos" directo.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-amber-500 mr-2">●</span>
+                        <span><strong>Error común:</strong> Los alumnos olvidan configurar la "Cuenta de Diferencia de Cambio". Ten el código a mano.</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Guide Content -->
+        <section class="lg:col-span-8 space-y-8">
+            
+            <div id="intro-text" class="mb-6">
+                <h2 id="viewTitle" class="text-3xl font-bold text-slate-800 mb-2">Jueves: Cimientos Contables</h2>
+                <p class="text-slate-500">Sigue este guion para garantizar que todos los participantes configuren su entorno correctamente.</p>
+            </div>
+
+            <div id="guideSteps" class="space-y-6">
+                <!-- Steps will be injected here by JS -->
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const data = {
+            jueves: {
+                title: "Jueves: Cimientos Contables",
+                steps: [
+                    {
+                        time: "13:00 - 13:15",
+                        title: "Bienvenida y Filosofía Odoo",
+                        say: "Bienvenidos al módulo contable. Odoo 18 no es solo un ERP, es un motor de automatización. Hoy dejaremos de ser digitadores para ser analistas.",
+                        do: "Proyecta el Dashboard Contable. Muestra cómo los widgets de 'Facturas a validar' y 'Banco' se actualizan en tiempo real."
+                    },
+                    {
+                        time: "13:15 - 14:00",
+                        title: "El Plan de Cuentas y Diarios",
+                        say: "El Plan de Cuentas es el ADN de nuestra empresa. Vamos a revisar cómo Odoo 18 agrupa cuentas y cómo los Diarios separan nuestras operaciones.",
+                        do: "Entra a Configuración > Plan de Cuentas. Crea una cuenta tipo 'Gasto'. Luego ve a Diarios y muestra la pestaña de 'Configuración avanzada'."
+                    },
+                    {
+                        time: "14:00 - 14:45",
+                        title: "Impuestos y Posiciones Fiscales",
+                        say: "¿Cansados de calcular el IVA manual? Vamos a configurar las reglas para que Odoo lo haga por nosotros según el cliente.",
+                        do: "Crea un impuesto del 15% (o local). Muestra la opción 'Incluido en el precio' y explica el impacto en el asiento."
+                    }
+                ],
+                chartData: [20, 80]
+            },
+            viernes: {
+                title: "Viernes: Flujo Operativo y Conciliación",
+                steps: [
+                    {
+                        time: "09:00 - 10:15",
+                        title: "Ciclo de Ventas y Compras",
+                        say: "Hoy veremos la magia. Al validar una factura de cliente, el asiento contable nace automáticamente. Nada de doble entrada.",
+                        do: "Crea una Factura de Cliente. Valídala. Haz clic en la pestaña 'Apuntes Contables' para mostrar el débito y crédito generado."
+                    },
+                    {
+                        time: "10:15 - 11:15",
+                        title: "La Joya de la Corona: Conciliación",
+                        say: "Odoo 18 tiene un nuevo widget de conciliación. Vamos a 'matchear' lo que dice el banco con lo que tenemos en libros.",
+                        do: "Sube un archivo Excel/CSV de ejemplo al diario de Banco. Usa el botón 'Conciliar' y muestra cómo Odoo sugiere la contrapartida automáticamente."
+                    },
+                    {
+                        time: "11:15 - 12:00",
+                        title: "Reportes en Tiempo Real",
+                        say: "Olvidémonos de esperar al cierre de mes para ver el Balance. En Odoo, el Balance es ahora mismo.",
+                        do: "Abre Informes > Ganancias y Pérdidas. Usa el filtro de 'Comparar con periodo anterior' y haz clic en una cifra para ver el 'Drill-down' hasta el asiento origen."
+                    }
+                ],
+                chartData: [60, 40]
+            }
+        };
+
+        let myChart;
+
+        function renderSteps(session) {
+            const container = document.getElementById('guideSteps');
+            container.innerHTML = '';
+            
+            data[session].steps.forEach(step => {
+                const div = document.createElement('div');
+                div.className = 'step-card bg-white p-6 rounded-xl shadow-sm border border-slate-100';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-amber-600 font-bold text-sm">${step.time}</span>
+                        <h4 class="text-lg font-bold text-slate-800">${step.title}</h4>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <span class="instruction-badge badge-say mt-1 mr-3">Decir</span>
+                            <p class="text-slate-600 italic">"${step.say}"</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="instruction-badge badge-do mt-1 mr-3">Hacer</span>
+                            <p class="text-slate-800 font-medium">${step.do}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateView() {
+            const session = document.getElementById('sessionSelector').value;
+            document.getElementById('viewTitle').innerText = data[session].title;
+            document.getElementById('timerText').innerText = session === 'jueves' ? '150 min' : '180 min';
+            
+            renderSteps(session);
+            
+            // Update Chart
+            myChart.data.datasets[0].data = data[session].chartData;
+            myChart.update();
+        }
+
+        window.onload = function() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completado', 'Pendiente'],
+                    datasets: [{
+                        data: [0, 100],
+                        backgroundColor: ['#f59e0b', '#e2e8f0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+            updateView();
+        };
+    </script>
+</body>
+</html>
